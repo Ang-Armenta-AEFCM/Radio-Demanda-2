@@ -1,0 +1,15 @@
+{
+  "input_rows": 1413,
+  "secondary_rows_with_coordinates": 1351,
+  "viewer_modalities": ["DES", "DTV", "DST"],
+  "viewer_rows": 760,
+  "center_label": "Punto de partida",
+  "center_latitude": 19.240062121941655,
+  "center_longitude": -99.15352442037137,
+  "target_ccts": ["09DES0029M", "09DES4029N", "09DES0155J", "09DES0125P", "09DES4125Q"],
+  "nearest_target_cct": "09DES0125P",
+  "initial_radius_km": 5.1132332824,
+  "initial_schools_within_radius": 20,
+  "radius_step_grouping_meters": 50,
+  "artificial_radius_limit": false
+}

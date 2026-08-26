@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Visor radial de secundarias desde un punto de partida en la Ciudad de México.">
+  <title>SIGPE-CDMX | Punto de partida</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="leaflet-fallback.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <div class="brand-text"><h1>SIGPE-CDMX</h1><p>Análisis radial de secundarias · Punto de partida</p></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="search-box">
+        <label class="sr-only" for="globalSearch">Buscar escuela por nombre o CCT</label>
+        <span class="search-symbol" aria-hidden="true"></span>
+        <input id="globalSearch" type="search" placeholder="Buscar secundaria o CCT..." autocomplete="off" spellcheck="false">
+        <div id="searchResults" class="search-results" role="listbox" aria-label="Resultados de búsqueda"></div>
+      </div>
+      <button id="filtersToggle" class="topbar-button mobile-only" type="button" aria-controls="filtersPanel" aria-expanded="false">Análisis</button>
+      <button id="summaryToggle" class="topbar-button mobile-only" type="button" aria-controls="summaryPanel" aria-expanded="false">Escuelas</button>
+      <button id="fullscreenBtn" class="topbar-button desktop-action" type="button">Pantalla completa</button>
+    </div>
+  </header>
+
+  <main class="app-layout">
+    <aside id="filtersPanel" class="left-panel" aria-label="Controles del análisis radial">
+      <div class="panel-heading">
+        <div><span class="panel-kicker">Centro del análisis</span><h2>Punto de partida</h2></div>
+        <button id="closeFilters" class="panel-close mobile-only" type="button" aria-label="Cerrar análisis">×</button>
+      </div>
+      <div class="reference-card">
+        <span class="reference-dot" aria-hidden="true"></span>
+        <div><strong>Punto de partida</strong><small>19.240062, −99.153524</small></div>
+      </div>
+      <div class="nearest-card" role="note">
+        <span class="panel-kicker">Escuela señalada más cercana</span>
+        <strong id="nearestSchoolName">Calculando…</strong>
+        <small><span id="nearestSchoolCct"></span> · <span id="nearestSchoolDistance"></span></small>
+      </div>
+
+      <section class="panel-section">
+        <div class="section-title"><span class="section-number">01</span><h3>Expansión del radio</h3></div>
+        <div class="radius-display"><strong id="radiusValue">0.945</strong><span>km</span></div>
+        <div class="form-group">
+          <label for="radiusSlider">Distancia desde el punto de partida</label>
+          <input id="radiusSlider" type="range" min="0" max="1" step="1" value="0" aria-describedby="radiusHelp">
+          <div class="range-extremes"><span id="initialRadiusLabel">Radio inicial</span><span id="lastSchoolDistance">Última secundaria</span></div>
+          <small id="radiusHelp" class="field-help">El radio inicia en la escuela señalada más cercana y avanza hasta la siguiente secundaria disponible.</small>
+        </div>
+        <div class="step-controls" aria-label="Avance por secundaria">
+          <button id="previousSchoolBtn" class="secondary-button" type="button">Anterior</button>
+          <span id="stepIndicator">Inicio</span>
+          <button id="nextSchoolBtn" class="secondary-button" type="button">Siguiente</button>
+        </div>
+        <div class="timeline-controls" aria-label="Controles de reproducción radial">
+          <button id="playBtn" class="primary-button" type="button" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span id="playLabel">Reproducir</span></button>
+          <button id="resetBtn" class="secondary-button" type="button">Volver al radio inicial</button>
+        </div>
+        <div class="form-group compact-field"><label for="speedSelect">Velocidad del recorrido</label><select id="speedSelect"><option value="1200">Lenta</option><option value="700" selected>Normal</option><option value="350">Rápida</option></select></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title"><span class="section-number">02</span><h3>Filtros escolares</h3></div>
+        <fieldset class="multi-filter" id="modalityFilterGroup">
+          <legend>Modalidad</legend>
+          <label class="filter-option filter-option-master"><input id="modalityAll" type="checkbox" checked><span>DES, DTV y DST</span></label>
+          <div id="modalityOptions" class="filter-options"></div>
+        </fieldset>
+        <fieldset class="multi-filter" id="turnFilterGroup">
+          <legend>Turno escolar</legend>
+          <label class="filter-option filter-option-master"><input id="turnAll" type="checkbox" checked><span>Todos los turnos</span></label>
+          <div id="turnOptions" class="filter-options"></div>
+          <small class="field-help">Puedes seleccionar una o varias opciones.</small>
+        </fieldset>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title"><span class="section-number">03</span><h3>Secundarias dentro del radio</h3></div>
+        <div class="stats-grid">
+          <article class="stat-card stat-card-primary"><span class="stat-label">Escuelas</span><strong id="totalSchools">0</strong></article>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-title"><span class="section-number">04</span><h3>Leyenda</h3></div>
+        <div class="special-legend"><div><span class="legend-symbol legend-origin"></span>Punto de partida</div><div><span class="legend-symbol legend-target"></span>Escuela señalada</div></div>
+        <div id="turnLegend" class="legend"></div>
+      </section>
+
+      <div class="technical-note" role="note"><strong>Criterio de lectura</strong><p>El primer radio corresponde a la distancia en línea recta hasta la escuela señalada más cercana. Las demás secundarias se incorporan conforme el círculo llega a su ubicación; no existe un límite artificial de kilómetros.</p></div>
+    </aside>
+
+    <section class="map-area" aria-label="Mapa radial de secundarias">
+      <div id="map"></div>
+      <div class="map-toolbar"><button id="fitRadiusBtn" type="button">Ajustar al radio</button><button id="fitTargetsBtn" type="button">Ver cinco escuelas</button><button id="homeViewBtn" type="button">Punto de partida</button></div>
+      <div class="radius-badge" aria-live="polite"><span>Radio activo</span><strong><span id="mapRadiusValue">0.945</span> km</strong></div>
+      <div id="mapStatus" class="map-status" aria-live="polite">Preparando secundarias…</div>
+      <div id="mapError" class="map-error" hidden><strong>No fue posible iniciar el mapa.</strong><p>Comprueba tu conexión a internet y vuelve a cargar el visor.</p></div>
+    </section>
+
+    <aside id="summaryPanel" class="summary-panel" aria-label="Escuelas señaladas y secundarias dentro del radio">
+      <div class="summary-header">
+        <div><span class="panel-kicker">Análisis solicitado</span><h2>Escuelas señaladas</h2></div>
+        <button id="closeSummary" class="panel-close mobile-only" type="button" aria-label="Cerrar escuelas">×</button>
+      </div>
+      <div class="target-intro"><strong>5 CCT localizadas</strong><p>Ordenadas por distancia desde el punto de partida. Selecciona una para llevar el radio hasta ella.</p></div>
+      <div id="targetSchoolList" class="target-school-list"></div>
+      <div class="inside-header"><div><span class="panel-kicker">Resultado del radio</span><h2>Secundarias comprendidas</h2></div><span id="summaryCount" class="inside-count">0</span></div>
+      <div class="summary-meta"><div><strong id="summaryAlcaldias">0</strong><span>alcaldías</span></div><div><strong id="summaryModalities">0</strong><span>modalidades</span></div></div>
+      <div class="visible-search"><label class="sr-only" for="visibleSearch">Filtrar secundarias dentro del radio</label><input id="visibleSearch" type="search" placeholder="Filtrar escuelas dentro del radio..." autocomplete="off"></div>
+      <div class="list-heading"><span>Ordenadas por distancia</span><span id="listMatchCount"></span></div>
+      <div id="schoolList" class="school-list"></div>
+    </aside>
+  </main>
+
+  <footer class="footer"><span>SIGPE-CDMX · Secundarias DES, DTV y DST con coordenadas disponibles</span><span>Centro radial: Punto de partida · 19.240062, −99.153524</span></footer>
+  <div id="backdrop" class="backdrop" hidden></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data/alcaldias.js"></script>
+  <script src="data/escuelas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
